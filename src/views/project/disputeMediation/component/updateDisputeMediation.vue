@@ -147,7 +147,8 @@
           <el-col :span="12">
             <el-form-item label="证件类型" prop="certType"
               :rules="disabled ? [] : [{ required: true, message: '消费者证件类型为必填项', trigger: 'change' }]">
-              <el-select v-model="form.certType" :placeholder="disabled ? '' : '请选择证件类型'" clearable style="width: 100%"
+              <el-input v-if="form.consumerIdentityType === DM_IDENTITY_TYPE.LEGAL" value="统一社会信用代码" disabled />
+              <el-select v-else v-model="form.certType" :placeholder="disabled ? '' : '请选择证件类型'" clearable style="width: 100%"
                 :disabled="disabled">
                 <el-option v-for="dict in dict.type.cert_type" :key="dict.value" :label="dict.label" :value="dict.value"
                   :disabled="form.consumerIdentityType ? form.consumerIdentityType === DM_IDENTITY_TYPE.LEGAL ? dict.label !== '统一社会信用代码' : dict.label === '统一社会信用代码' : false"></el-option>
@@ -238,6 +239,7 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="其他当事人信息" prop="remark">
+              <div v-if="originalLegalConsumerName">{{ originalLegalConsumerName }}</div>
               <el-input v-model="form.remark" type="textarea" :placeholder="disabled ? '' : '请输入其他当事人信息'" clearable
                 maxlength="50" show-word-limit :disabled="disabled" :autosize="{ minRows: 1 }" />
             </el-form-item>
@@ -1065,6 +1067,7 @@
 <script>
 import { updateDisputeMediation, updateDisputeMediationAttachment, getDisputeMediationExpandInfo, saveOrUpdateDisputeMediationExpand, getProvinces, getCities, getProvinceCityTree } from '@/api/project/disputeMediation';
 import caseTypeDisplay from './mixins/caseTypeDisplay';
+import consumerIdentityDisplay from './mixins/consumerIdentityDisplay';
 import Treeselect from '@riophae/vue-treeselect';
 import '@riophae/vue-treeselect/dist/vue-treeselect.css';
 import {
@@ -1082,7 +1085,7 @@ import {
 import { mapGetters } from 'vuex';
 
 export default {
-  mixins: [caseTypeDisplay],
+  mixins: [caseTypeDisplay, consumerIdentityDisplay],
   components: { Treeselect },
   dicts: [
     'dept_type',
@@ -1343,6 +1346,7 @@ export default {
     changeConsumerIdentityType() {
       this.form.certType = null
       if (this.form.consumerIdentityType === DM_IDENTITY_TYPE.LEGAL) {
+        this.form.certType = this.legalConsumerCertType;
         this.form.isSelf = SYS_YES_NO.sys_no
       } else {
         this.form.isSelf = SYS_YES_NO.sys_yes
@@ -1752,6 +1756,9 @@ export default {
     /** 提交按钮 */
     async submitForm() {
       await this.prepareCaseTypesForSubmit();
+      if (this.form.consumerIdentityType === DM_IDENTITY_TYPE.LEGAL) {
+        this.form.certType = this.legalConsumerCertType;
+      }
       this.$refs['form'].validate(valid => {
         if (valid) {
           this.loading = true;
