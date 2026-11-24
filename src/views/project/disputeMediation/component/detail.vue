@@ -128,7 +128,8 @@
           <el-row>
             <el-col :span="12">
               <el-form-item label="证件类型" prop="certType">
-                <el-select v-model="form.certType" disabled style="width: 100%" placeholder="">
+                <el-input v-if="form.consumerIdentityType === DM_IDENTITY_TYPE.LEGAL" value="统一社会信用代码" disabled />
+                <el-select v-else v-model="form.certType" disabled style="width: 100%" placeholder="">
                   <el-option v-for="dict in dict.type.cert_type" :key="dict.value" :label="dict.label"
                     :value="dict.value"></el-option>
                 </el-select>
@@ -198,7 +199,7 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="其他当事人信息" prop="remark">
-                <el-input v-model="form.remark" type="textarea" readonly maxlength="50" :autosize="{ minRows: 1 }" />
+                <el-input :value="displayOtherPartyInfo" type="textarea" readonly :autosize="{ minRows: 1 }" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -818,10 +819,11 @@ import { DEPT_TYPE, SYS_YES_NO, SYS_SEX, DM_ACCEPT_STATUS, DM_ENTRY_CHANNEL, CER
 import FileList from '@/components/FileList/index.vue';
 import { getDisputeMediationExpandInfo, getProvinces, getCities, getProvinceCityTree } from '@/api/project/disputeMediation';
 import caseTypeDisplay from './mixins/caseTypeDisplay';
+import consumerIdentityDisplay from './mixins/consumerIdentityDisplay';
 
 export default {
   name: 'Detail',
-  mixins: [caseTypeDisplay],
+  mixins: [caseTypeDisplay, consumerIdentityDisplay],
   components: {
     Treeselect,
     FileList
