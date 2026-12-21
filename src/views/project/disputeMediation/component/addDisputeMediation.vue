@@ -1394,9 +1394,9 @@
               <div class="confirm-btn">
                 <el-button @click="handelCoverForm">确认信息，自动覆盖</el-button>
               </div>
-              <div v-if="!smartScriptSessionEnded" class="smart-script-trigger">
+              <div v-if="!smartScriptSessionEnded || smartScriptData" class="smart-script-trigger">
                 <el-button size="small" :type="smartScriptVisible ? 'info' : 'primary'" icon="el-icon-chat-dot-round"
-                  @click="toggleSmartScript">智能话术</el-button>
+                  @click="toggleSmartScript">话术推荐</el-button>
               </div>
             </div>
             <div ref="rightB" class="right-b">
@@ -1426,9 +1426,9 @@
           </el-col>
         </el-row>
       </div>
-      <div v-if="smartScriptVisible" class="dialog-script">
+      <div v-show="smartScriptVisible" class="dialog-script">
         <smart-script-panel :panel-data="smartScriptData" :loading="smartScriptLoading"
-          :script-regenerating="smartScriptRegenerating" @regenerate="handleSmartScriptRegenerate"
+          :script-regenerating="smartScriptRegenerating" :can-regenerate="!smartScriptSessionEnded" @regenerate="handleSmartScriptRegenerate"
           @close="closeSmartScriptPanel" />
       </div>
     </div>
@@ -1456,7 +1456,7 @@ import { DEPT_TYPE, SYS_YES_NO, SYS_SEX, DM_ACCEPT_STATUS, DM_ENTRY_CHANNEL, CER
 import { v4 as uuidv4 } from 'uuid';
 import axios from 'axios';
 import { getToken } from '@/utils/auth';
-import { analyzeTypicalChat } from '@/api/ocr';
+import smartScriptSession from './smartScriptSession';
 import SmartScriptPanel from './mediationRecord/smartScriptPanel.vue';
 import caseTypeDisplay from './mixins/caseTypeDisplay';
 
@@ -1500,7 +1500,7 @@ const OCR_FIELD_MAXLENGTH = {
 };
 
 export default {
-  mixins: [caseTypeDisplay],
+  mixins: [caseTypeDisplay, smartScriptSession],
   components: { Treeselect, SmartScriptPanel },
   dicts: [
     'dept_type',
@@ -1671,12 +1671,6 @@ export default {
       callQualityRecordLinked: false,
       callStartPromise: null,
       callTranscriptDetailSaved: false,
-      smartScriptVisible: false,
-      smartScriptLoading: false,
-      smartScriptRegenerating: false,
-      smartScriptTimer: null,
-      smartScriptSessionEnded: false,
-      smartScriptData: null,
       // 消费者身份类型与证件类型的映射关系
       areaOptions: [], // 省市数据源
       controversyCaseTypes: [
@@ -1767,10 +1761,6 @@ export default {
         this.callQualityRecordLinked = false;
         this.callStartPromise = null;
         this.callTranscriptDetailSaved = false;
-        this.smartScriptVisible = false;
-        this.smartScriptSessionEnded = false;
-        this.smartScriptData = null;
-        this.stopSmartScriptPolling();
       }
     },
     smartScriptVisible() {
@@ -3319,83 +3309,6 @@ export default {
       const height = Math.max(0, dialogLeftHeight - rightTHeight);
       rightB.style.height = height + 'px';
     },
-    async toggleSmartScript() {
-      if (this.smartScriptSessionEnded) return;
-      if (!this.isCallAnswered()) {
-        this.$modal.msgWarning('当前暂无通话');
-        return;
-      }
-      this.smartScriptVisible = !this.smartScriptVisible;
-      if (this.smartScriptVisible) {
-        await this.fetchSmartScriptAnalysis();
-        this.startSmartScriptPolling();
-      } else {
-        this.stopSmartScriptPolling();
-      }
-    },
-    closeSmartScriptPanel() {
-      this.smartScriptVisible = false;
-      this.stopSmartScriptPolling();
-    },
-    startSmartScriptPolling() {
-      this.stopSmartScriptPolling();
-      if (!this.smartScriptVisible || !this.isCallAnswered() || this.smartScriptSessionEnded) return;
-      this.smartScriptTimer = setInterval(() => {
-        this.fetchSmartScriptAnalysis({ silent: true });
-      }, 5000);
-    },
-    stopSmartScriptPolling() {
-      if (this.smartScriptTimer) {
-        clearInterval(this.smartScriptTimer);
-        this.smartScriptTimer = null;
-      }
-    },
-    buildSmartScriptMessages() {
-      return this.sseList
-        .filter(d => d && String(d.message || '').trim())
-        .map(d => ({
-          role: this.mapRoleToSmartScriptRole(d.role),
-          content: String(d.message || '').trim(),
-          timestamp: this.formatTranscriptTimestamp(d.timestamp)
-        }));
-    },
-    async fetchSmartScriptAnalysis({ silent = false } = {}) {
-      if (silent && (this.smartScriptLoading || this.smartScriptRegenerating)) return;
-      const messages = this.buildSmartScriptMessages();
-      if (!messages.length) {
-        if (!silent) {
-          this.$modal.msgWarning('当前暂无可分析的通话内容');
-        }
-        return;
-      }
-      this.smartScriptLoading = !silent;
-      this.smartScriptRegenerating = silent;
-      try {
-        const res = await analyzeTypicalChat({ messages });
-        const body = res && res.data ? res.data : res;
-        if (body && body.code === 200 && body.data) {
-          if (silent && JSON.stringify(this.smartScriptData || {}) === JSON.stringify(body.data)) {
-            return;
-          }
-          this.smartScriptData = body.data;
-          return;
-        }
-        throw new Error((body && (body.message || body.msg)) || '智能话术生成失败');
-      } catch (error) {
-        if (!silent) {
-          this.$modal.msgError(error.message || '智能话术生成失败');
-        }
-      } finally {
-        this.smartScriptLoading = false;
-        this.smartScriptRegenerating = false;
-      }
-    },
-    async handleSmartScriptRegenerate() {
-      await this.fetchSmartScriptAnalysis();
-      if (this.smartScriptVisible && this.isCallAnswered() && !this.smartScriptSessionEnded) {
-        this.startSmartScriptPolling();
-      }
-    },
     /** 语音解析轮询结束后清理，避免重复请求覆盖用户编辑 */
     stopAsrDataInterval() {
       if (this.getDataInterval) {
@@ -3555,14 +3468,12 @@ export default {
     /** ASR end：通话结束，保存转写并更新质检工单 */
     async handleSseCallEnd() {
       if (!this.isAddMediationCallSessionActive() || !this.isCallAnswered()) return;
+      this.endSmartScriptSession();
       if (this.callEndHandled || this.callQualityRecordLinked) return;
       if (this.callStartPromise) {
         await this.callStartPromise;
       }
       this.callEndHandled = true;
-      this.smartScriptSessionEnded = true;
-      this.stopSmartScriptPolling();
-      this.smartScriptVisible = false;
       await Promise.all([this.saveCallTranscriptDetailOnCallEnd(), this.onCallEnd({ isHangUp: true })]);
     },
     /** 提交前若通话未正常结束，补调结束接口 */
