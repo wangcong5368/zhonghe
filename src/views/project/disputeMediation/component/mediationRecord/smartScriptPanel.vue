@@ -11,11 +11,33 @@
                 v-for="(module, index) in displayedPanelHistory"
                 :key="module.id"
                 class="recommendation-module"
-                :class="{ 'is-latest': index === displayedPanelHistory.length - 1 }"
+                :class="{ 'is-latest': index === 0 && panelHistory.length > 0 }"
             >
                 <div class="recommendation-module__head">
-                    <span>{{ panelHistory.length ? `第 ${index + 1} 次推荐` : '等待生成' }}</span>
+                    <span>{{ panelHistory.length ? `第 ${panelHistory.length - index} 次推荐` : '等待生成' }}</span>
                 </div>
+
+                <!-- 话术推荐 -->
+                <section class="panel-section panel-section--script">
+                    <div class="section-head">
+                        <h4 class="section-title">
+                            【话术推荐】
+                            <span class="section-sub">(根据语境生成)</span>
+                        </h4>
+                        <span
+                            v-if="index === 0 && panelHistory.length > 0 && canRegenerate"
+                            class="section-action"
+                            :class="{ 'is-loading': scriptRegenerating }"
+                            @click="handleRegenerate"
+                        >
+                            [{{ scriptRegenerating ? '生成中...' : '重新生成' }}]
+                        </span>
+                    </div>
+                    <div class="script-box">
+                        <p class="script-label">建议话术内容 (中立/合规)</p>
+                        <p class="script-text">{{ module.data.suggested_script || '暂无推荐话术' }}</p>
+                    </div>
+                </section>
 
                 <!-- 制度条款推荐 -->
                 <section class="panel-section">
@@ -66,27 +88,7 @@
                     </p>
                 </section>
 
-                <!-- 话术推荐 -->
-                <section class="panel-section panel-section--script">
-                    <div class="section-head">
-                        <h4 class="section-title">
-                            【话术推荐】
-                            <span class="section-sub">(根据语境生成)</span>
-                        </h4>
-                        <span
-                            v-if="index === displayedPanelHistory.length - 1"
-                            class="section-action"
-                            :class="{ 'is-loading': scriptRegenerating }"
-                            @click="handleRegenerate"
-                        >
-                            [{{ scriptRegenerating ? '生成中...' : '重新生成' }}]
-                        </span>
-                    </div>
-                    <div class="script-box">
-                        <p class="script-label">建议话术内容 (中立/合规)</p>
-                        <p class="script-text">{{ module.data.suggested_script || '暂无推荐话术' }}</p>
-                    </div>
-                </section>
+
             </div>
         </div>
 
@@ -202,6 +204,10 @@ export default {
             type: Boolean,
             default: false
         },
+        canRegenerate: {
+            type: Boolean,
+            default: true
+        },
         scriptRegenerating: {
             type: Boolean,
             default: false
@@ -268,11 +274,11 @@ export default {
             if (!hasPanelContent(module.data)) return;
 
             this.nextPanelHistoryId += 1;
-            this.panelHistory.push(module);
+            this.panelHistory.unshift(module);
             this.$nextTick(() => {
                 const panelBody = this.$refs.panelBody;
                 if (panelBody) {
-                    panelBody.scrollTop = panelBody.scrollHeight;
+                    panelBody.scrollTop = 0;
                 }
             });
         },
@@ -309,7 +315,7 @@ export default {
             this.summaryDetailVisible = true;
         },
         handleRegenerate() {
-            if (this.scriptRegenerating || this.loading) return;
+            if (!this.canRegenerate || this.scriptRegenerating || this.loading) return;
             this.$emit('regenerate');
         }
     }
@@ -417,9 +423,6 @@ export default {
         background: linear-gradient(135deg, #fff 0%, #fff9f9 100%);
     }
 
-    &--script {
-        margin-bottom: 0;
-    }
 }
 
 .section-head {
