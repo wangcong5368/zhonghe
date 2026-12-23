@@ -43,7 +43,7 @@
           </div>
         </div>
         <div v-if="showHdTemplateLink">
-          <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="importHdTemplate">河东法院录入模版</el-link>
+          <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="importHdTemplate">法院录入模板</el-link>
         </div>
       </div>
     </el-upload>
@@ -138,7 +138,7 @@ export default {
       }
     },
     importHdTemplate() {
-      this.download('/project/disputeMediation/importTemplateByHD', { type: 'HD' }, '河东法院录入模版.xlsx');
+      this.download('/project/disputeMediation/importTemplateByHD', { type: 'HD' }, '法院录入模板.xlsx');
     },
     beforeUpload(file) {
       // 判断是否已经选择文件

@@ -307,8 +307,8 @@
           v-hasPermi="['project:disputeMediation:import']">导入</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="$refs.importByHDRef.open()"
-          v-hasPermi="['project:disputeMediation:importByHD']">河东法院导入</el-button>
+        <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="$refs.importCourtRef.open()"
+          v-hasPermi="['project:disputeMediation:importByHD']">法院导入</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="warning" plain icon="el-icon-download" size="mini" @click="$refs.exportAllRef.open()"
@@ -945,8 +945,8 @@
     <!-- 导入组件 -->
     <Import ref="importRef" @callback="getList" />
 
-    <!-- 河东法院导入 -->
-    <Import ref="importByHDRef" dialog-title="河东法院导入" upload-path="/project/disputeMediation/importByHD"
+    <!-- 法院导入 -->
+    <Import ref="importCourtRef" dialog-title="法院导入" upload-path="/project/disputeMediation/importCourt"
       :show-template-links="false" :show-hd-template-link="true" @callback="getList" />
 
     <!-- 导出组件 -->
