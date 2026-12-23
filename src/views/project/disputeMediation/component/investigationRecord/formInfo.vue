@@ -43,7 +43,7 @@
         <el-col :span="24">
           <el-form-item label="记录" prop="record">
             <el-input type="textarea" v-model="formInfo.record" :placeholder="isEdit ? '' : '请输入记录'" :disabled="isEdit"
-              maxlength="500" show-word-limit :autosize="{ minRows: 3 }" clearable />
+              maxlength="2000" show-word-limit :autosize="{ minRows: 3 }" clearable />
           </el-form-item>
         </el-col>
       </el-row>
@@ -84,7 +84,10 @@ export default {
         recorder: [{ required: true, message: '请输入提交证据或资料名称', trigger: 'blur' }],
         place: [{ required: true, message: '请选择地点', trigger: 'change' }],
         respondent: [{ required: true, message: '请输入被调查人', trigger: 'blur' }],
-        record: [{ required: true, message: '请输入记录', trigger: 'blur' }]
+        record: [
+          { required: true, message: '请输入记录', trigger: 'blur' },
+          { max: 2000, message: '记录不能超过2000个字', trigger: 'blur' }
+        ]
       }
     };
   },
