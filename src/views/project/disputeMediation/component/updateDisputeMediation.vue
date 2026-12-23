@@ -1342,14 +1342,12 @@ export default {
   },
   created() { },
   methods: {
-    /** 消费者身份类型改变时，清空证件类型和修改是否消费者 */
+    /** 消费者身份类型改变时清空证件类型；自然人由用户选择是否本人 */
     changeConsumerIdentityType() {
       this.form.certType = null
       if (this.form.consumerIdentityType === DM_IDENTITY_TYPE.LEGAL) {
         this.form.certType = this.legalConsumerCertType;
         this.form.isSelf = SYS_YES_NO.sys_no
-      } else {
-        this.form.isSelf = SYS_YES_NO.sys_yes
       }
     },
     // 根据身份证号自动填充年龄性别
@@ -1463,7 +1461,7 @@ export default {
       this.form = {
         workOrderId: null,
         manageDeptId: null,
-        isSelf: 'Y',
+        isSelf: null,
         agentName: null,
         agentCertType: null,
         agentCertNum: null,

@@ -38,13 +38,12 @@
         <!-- 第二行 -->
         <el-row>
           <el-col :span="6">
-            <el-form-item label="进件渠道" prop="entryChannel">
-              <el-cascader v-model="queryParams.entryChannel" :options="dict.type.dm_entry_channel.options"
-                :props="{ expandTrigger: 'hover', emitPath: false }" placeholder="请选择进件渠道" clearable
-                style="width: 100%" />
-              <!--              <el-select v-model="queryParams.entryChannel" placeholder="请选择进件渠道" clearable style="width: 100%">-->
-              <!--                <el-option v-for="dict in dict.type.dm_entry_channel" :key="dict.value" :label="dict.label" :value="dict.value" />-->
-              <!--              </el-select>-->
+            <el-form-item label="进件渠道" prop="params.entryChannelIn">
+              <el-select v-model="queryParams.params.entryChannelIn" placeholder="请选择进件渠道" clearable multiple
+                style="width: 100%">
+                <el-option v-for="dict in dict.type.dm_entry_channel" :key="dict.value" :label="dict.label"
+                  :value="dict.value" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -1189,7 +1188,6 @@ export default {
         certNum: null,
         disputeDate: null,
         deptId: null,
-        entryChannel: null,
         level: null,
         businessType1: null,
         insuranceType1: null,
@@ -1211,6 +1209,7 @@ export default {
           createTime: null,
           finishTime: null,
           executionCompletedFlag: null,
+          entryChannelIn: [],
           statusIn: [],
           industryIn: []
         }
@@ -1400,6 +1399,9 @@ export default {
         delete data.params.finishTimeEnd;
       }
       delete data.params.finishTime;
+      if (!data.params.entryChannelIn || data.params.entryChannelIn.length === 0) {
+        delete data.params.entryChannelIn;
+      }
       if (data.params.statusIn && data.params.statusIn.length === 0) {
         delete data.params.statusIn;
       }
@@ -1469,6 +1471,7 @@ export default {
         createTime: null,
         finishTime: null,
         executionCompletedFlag: null,
+        entryChannelIn: [],
         statusIn: [],
         industryIn: []
       };
