@@ -108,7 +108,7 @@
                 <el-row class="line-row">
                   <el-col :span="24">
                     <el-form-item label="记录（必填）" prop="record">
-                      <el-input v-model="diaputeForm.record" type="textarea" placeholder="请输入被调查人" maxlength="500"
+                      <el-input v-model="diaputeForm.record" type="textarea" placeholder="请输入被调查人" maxlength="2000"
                                 show-word-limit :autosize="{ minRows: 2, maxRows: 4 }" />
                     </el-form-item>
                   </el-col>
