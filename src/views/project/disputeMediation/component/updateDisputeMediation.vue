@@ -1342,13 +1342,16 @@ export default {
   },
   created() { },
   methods: {
-    /** 消费者身份类型改变时，清空证件类型和修改是否消费者 */
+    /** 消费者身份类型改变时，保留适用的证件类型并同步是否消费者本人。 */
     changeConsumerIdentityType() {
-      this.form.certType = null
+      const legalCertOption = (this.dict.type.cert_type || []).find(item => item.label === '统一社会信用代码');
       if (this.form.consumerIdentityType === DM_IDENTITY_TYPE.LEGAL) {
         this.form.certType = this.legalConsumerCertType;
         this.form.isSelf = SYS_YES_NO.sys_no
       } else {
+        if (legalCertOption && String(this.form.certType) === String(legalCertOption.value)) {
+          this.form.certType = null;
+        }
         this.form.isSelf = SYS_YES_NO.sys_yes
       }
     },
