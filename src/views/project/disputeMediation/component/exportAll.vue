@@ -23,7 +23,7 @@
                     start-placeholder="开始日期"
                     end-placeholder="结束日期"
                     :picker-options="pickerOptions"
-                    :default-time="['16:30:00', '16:30:00']"
+                    :default-time="['12:00:00', '12:00:00']"
                 ></el-date-picker>
             </el-form-item>
         </el-form>
@@ -56,7 +56,7 @@ export default {
                         text: '今天',
                         onClick(picker) {
                             const nowTime = new Date();
-                            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 16, 30);
+                            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 12, 0);
                             const start = new Date(todayTime);
                             const end = new Date(todayTime);
                             start.setDate(start.getDate() - 1);
@@ -67,7 +67,7 @@ export default {
                         text: '昨天',
                         onClick(picker) {
                             const nowTime = new Date();
-                            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 16, 30);
+                            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 12, 0);
                             const start = new Date(todayTime);
                             const end = new Date(todayTime);
                             start.setDate(start.getDate() - 2);
@@ -79,7 +79,7 @@ export default {
                         text: '前天',
                         onClick(picker) {
                             const nowTime = new Date();
-                            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 16, 30);
+                            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 12, 0);
                             const start = new Date(todayTime);
                             const end = new Date(todayTime);
                             start.setDate(start.getDate() - 3);
@@ -96,7 +96,7 @@ export default {
     methods: {
         open() {
             const nowTime = new Date();
-            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 16, 30);
+            const todayTime = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate(), 12, 0);
             const start = new Date(todayTime);
             const end = new Date(todayTime);
             start.setDate(start.getDate() - 1);
