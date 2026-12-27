@@ -2858,7 +2858,7 @@ export default {
       this.form = {
         workOrderId: null,
         manageDeptId: null,
-        isSelf: null,
+        isSelf: SYS_YES_NO.sys_yes,
         agentName: null,
         agentCertType: null,
         agentCertNum: null,
