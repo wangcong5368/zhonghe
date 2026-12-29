@@ -32,6 +32,9 @@
                 ></el-pagination>
             </div>
         </el-card>
+        <div v-if="canDownloadBatchImportManual" class="institution-tools">
+            <el-button type="primary" icon="el-icon-download" @click="downloadBatchImportManual">机构批量导入手册</el-button>
+        </div>
     </div>
 </template>
 
@@ -74,6 +77,7 @@ export default {
     },
     data() {
         return {
+            batchImportManualUrl: process.env.BASE_URL + 'manuals/batch-import-manual.pdf',
             lineChartData: lineChartData.newVisitis,
             queryParams: {
                 pageNum: 1,
@@ -88,11 +92,31 @@ export default {
             }
         };
     },
+    computed: {
+        canDownloadBatchImportManual() {
+            const userInfo = this.$store.getters.userInfo || {};
+            return (
+                userInfo.isDMInstitution === true ||
+                userInfo.isDMCourtBankEntryClerk === true ||
+                userInfo.isDMCourtNonBankEntryClerk === true ||
+                userInfo.isDMCourtInsuranceEntryClerk === true ||
+                userInfo.isDMCourtMediator === true
+            );
+        }
+    },
     created() {
         this.getMessageList();
         this.getDeptInfo();
     },
     methods: {
+        downloadBatchImportManual() {
+            const link = document.createElement('a');
+            link.href = this.batchImportManualUrl;
+            link.download = '机构批量导入手册.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        },
         handleSetLineChartData(type) {
             this.lineChartData = lineChartData[type];
         },
@@ -146,6 +170,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.institution-tools {
+    padding: 24px 40px;
+}
+
 .dashboard-editor-container {
     padding: 32px;
     background-color: rgb(240, 242, 245);

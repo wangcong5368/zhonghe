@@ -1,7 +1,7 @@
 <template>
   <div class="login">
     <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
-      <h3 class="title">天津市众和金融消费者权益保护中心<br/>消保业务管理系统</h3>
+      <h3 class="title">天津市金融消费纠纷调解中心<br/>AI智能调解平台</h3>
       <el-form-item prop="username">
         <el-input
           v-model="loginForm.username"
