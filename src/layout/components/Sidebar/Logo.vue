@@ -35,7 +35,7 @@ export default {
   },
   data() {
     return {
-      title: process.env.VUE_APP_TITLE,
+      title: '天津市金调中心\n智能调解平台',
       logo: logoImg
     }
   }
@@ -88,8 +88,7 @@ export default {
       line-height: 18px;
       font-size: 13px;
       text-align: left;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      white-space: pre;
       font-family: Avenir, Helvetica Neue, Arial, Helvetica, sans-serif;
       vertical-align: middle;
     }
